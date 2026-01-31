@@ -1,0 +1,106 @@
+# ===========================================================================
+# Terraform Variables Configuration Example
+# ===========================================================================
+# IMPORTANT: Do NOT commit actual values with credentials to Git
+# Rename this file to terraform.tfvars and update with your values
+# Add terraform.tfvars to .gitignore to prevent accidental commits
+# ===========================================================================
+
+# ===========================================================================
+# AWS Configuration
+# ===========================================================================
+
+aws_region  = "eu-north-1"           # AWS region (eu-north-1, us-east-1, etc)
+aws_profile = "myaws"                # AWS CLI profile name from ~/.aws/credentials
+
+# ===========================================================================
+# VPC & Networking Configuration
+# ===========================================================================
+
+vpc_cidr                = "10.0.0.0/16"        # VPC CIDR block (supports 65,536 addresses)
+subnet_cidr             = "10.0.1.0/24"        # Primary subnet in eu-north-1a
+subnet_cidr_2           = "10.0.2.0/24"        # Secondary subnet in eu-north-1b (for HA)
+ec2_availability_zone   = "eu-north-1a"       # Primary AZ
+ec2_availability_zone_2 = "eu-north-1b"       # Secondary AZ
+
+# SSH Access Control - IMPORTANT FOR SECURITY
+# Use 0.0.0.0/0 only for testing. For production, restrict to:
+#   - Your corporate office IP: "203.0.113.0/32"
+#   - VPN range: "10.8.0.0/24"
+#   - Bastion security group: "sg-0123456789abcdef0/32"
+ssh_access_cidr = "0.0.0.0/0"                  # WARNING: Open to world! Restrict in production
+
+# ===========================================================================
+# EC2 Configuration (Bastion Host for Cluster Management)
+# ===========================================================================
+
+ec2_ami           = "ami-073130f74f5ffb161"   # Ubuntu 22.04 LTS in eu-north-1
+ec2_instance_type = "c7i-flex.large"          # Good for general workloads
+                                               # Options: t3.medium (cheap), t3.large, m5.large
+
+# ===========================================================================
+# S3 Configuration
+# ===========================================================================
+
+# IMPORTANT: S3 bucket names must be globally unique across ALL AWS accounts
+# Change this to something unique: "mycompany-eks-bucket-20260130"
+s3_bucket_name = "adminprasanth"               # Change to unique name!
+
+# ===========================================================================
+# EKS Cluster Configuration
+# ===========================================================================
+
+eks_cluster_name    = "terraform-eks-cluster"  # Kubernetes cluster name
+eks_cluster_version = "1.29"                   # Kubernetes version (1.27, 1.28, 1.29, 1.30)
+
+# Worker Node Scaling Configuration
+# Auto Scaling Group will automatically scale nodes between min and max
+eks_desired_size = 2                           # Target number of nodes (start with 2)
+eks_min_size     = 1                           # Minimum nodes (never scale below this)
+eks_max_size     = 3                           # Maximum nodes (never scale above this)
+eks_instance_type = "c7i-flex.large"            # Worker node instance type
+                                               # Options:
+                                               #   t3.medium (1 CPU, 1 GB RAM) - development
+                                               #   t3.large (2 CPU, 8 GB RAM) - small production
+                                               #   m5.xlarge (4 CPU, 16 GB RAM) - medium workloads
+
+# ===========================================================================
+# Example Configurations for Different Scenarios
+# ===========================================================================
+
+# Development/Testing Setup:
+# eks_desired_size = 1
+# eks_max_size     = 2
+# ec2_instance_type = "t3.micro"
+# eks_instance_type = "t3.micro"
+# ssh_access_cidr = "YOUR.IP.HERE/32"
+
+# Production Setup:
+# eks_desired_size = 3
+# eks_max_size     = 10
+# eks_instance_type = "t3.large"
+# ec2_instance_type = "t3.large"
+# ssh_access_cidr = "203.0.113.0/24"  # Your corporate network
+
+# ===========================================================================
+# How to Use This File
+# ===========================================================================
+
+# 1. Copy this file:
+#    cp terraform.tfvars.example terraform.tfvars
+
+# 2. Edit terraform.tfvars with your actual values
+
+# 3. Ensure terraform.tfvars is in .gitignore (already configured)
+
+# 4. Initialize Terraform:
+#    terraform init
+
+# 5. Preview changes:
+#    terraform plan -out=tfplan
+
+# 6. Apply configuration:
+#    terraform apply tfplan
+
+# 7. Destroy when done:
+#    terraform destroy
